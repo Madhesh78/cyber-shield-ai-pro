@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyber Shield AI | Security Console</title><link rel="stylesheet" href="/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div id="authView" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand-mark">⬡</div><p class="eyebrow">INTELLIGENT DEFENSE PLATFORM</p>
+    <h1>Cyber Shield <span>AI</span></h1><p class="muted">Sign in to your security workspace</p>
+    <div class="auth-tabs"><button id="loginTab" class="tab active">Sign in</button><button id="registerTab" class="tab">Create account</button></div>
+    <form id="authForm">
+      <div id="nameField" class="field hidden"><label>Full name</label><input id="name" autocomplete="name" placeholder="Your name"></div>
+      <div class="field"><label>Email address</label><input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+      <div class="field"><label>Password</label><input id="authPassword" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></div>
+      <button class="primary full" type="submit" id="authSubmit">Sign in</button>
+      <p id="authError" class="error"></p>
+    </form>
+    <p class="tiny">Local demo build · Use your own test account</p>
+  </div>
+</div>
+<div id="appView" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand"><span class="shield">⬡</span><div><b>CYBER SHIELD</b><small>AI SECURITY CONSOLE</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+      <button class="nav active" data-page="dashboard">▦ <span>Overview</span></button>
+      <button class="nav" data-page="url">◎ <span>URL scanner</span></button>
+      <button class="nav" data-page="email">✉ <span>Email scanner</span></button>
+      <button class="nav" data-page="message">▤ <span>Message scanner</span></button>
+      <button class="nav" data-page="history">◷ <span>Scan history</span></button>
+      <button class="nav" data-page="safety">♡ <span>Safety center</span></button>
+      <button class="nav" data-page="quiz">✓ <span>Safety quiz</span></button>
+      <button class="nav" data-page="reports">⇩ <span>Reports</span></button>
+    </nav>
+    <div class="sidebar-bottom"><div class="online-dot"></div><span>Detection engine online</span><button id="logoutBtn">↪</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><p class="eyebrow">SECURITY OPERATIONS / <span id="crumb">OVERVIEW</span></p><h1 id="pageTitle">Security overview</h1></div><div class="user-chip"><div class="avatar" id="avatar">U</div><div><b id="userName">User</b><small id="userEmail">user@email.com</small></div></div></header>
+    <section id="dashboard" class="page">
+      <div class="welcome"><div><p class="eyebrow">YOUR DIGITAL PERIMETER</p><h2>Stay ahead of threats.</h2><p>Run a scan to inspect suspicious links, emails, and messages.</p></div><div class="welcome-icon">⬡</div></div>
+      <div class="stat-grid">
+        <article class="stat"><span>Total scans</span><strong id="totalScans">0</strong><small>All your scan activity</small></article>
+        <article class="stat"><span>Low risk</span><strong id="lowScans">0</strong><small class="green">No common indicators</small></article>
+        <article class="stat"><span>Suspicious</span><strong id="suspScans">0</strong><small class="yellow">Needs a closer look</small></article>
+        <article class="stat"><span>High risk</span><strong id="highScans">0</strong><small class="red">Potential threat indicators</small></article>
+      </div>
+      <div class="content-grid"><article class="panel"><div class="panel-head"><div><p class="eyebrow">ACTIVITY</p><h3>Scan distribution</h3></div><span class="pill">Your account</span></div><canvas id="scanChart"></canvas></article>
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">QUICK ACTION</p><h3>Start a scan</h3></div></div><button class="quick-action" data-goto="url">◎ <span><b>Inspect a URL</b><small>Check for phishing indicators</small></span> →</button><button class="quick-action" data-goto="email">✉ <span><b>Inspect an email</b><small>Review suspicious email content</small></span> →</button><button class="quick-action" data-goto="message">▤ <span><b>Inspect a message</b><small>Review possible scam messages</small></span> →</button></article></div>
+      <article class="panel table-panel"><div class="panel-head"><div><p class="eyebrow">LATEST ACTIVITY</p><h3>Recent scans</h3></div><button class="text-btn" data-goto="history">View history →</button></div><div id="recentTable"></div></article>
+    </section>
+    <section id="url" class="page hidden"><div class="scanner-intro"><p class="eyebrow">THREAT INTELLIGENCE / URL</p><h2>URL reputation screening</h2><p>Analyze URL structure for common phishing and social-engineering indicators.</p></div><article class="panel scanner"><label for="urlInput">Website URL</label><input id="urlInput" placeholder="https://example.com"><button id="urlScan" class="primary">Run URL analysis →</button><div id="urlResult"></div></article></section>
+    <section id="email" class="page hidden"><div class="scanner-intro"><p class="eyebrow">THREAT INTELLIGENCE / EMAIL</p><h2>Email content analysis</h2><p>Screen text for suspicious requests, urgency, credential lures, and risky links.</p></div><article class="panel scanner"><label for="emailInput">Email content</label><textarea id="emailInput" placeholder="Paste the email text here..."></textarea><button id="emailScan" class="primary">Analyze email →</button><div id="emailResult"></div></article></section>
+    <section id="message" class="page hidden"><div class="scanner-intro"><p class="eyebrow">THREAT INTELLIGENCE / SMS</p><h2>Message scam screening</h2><p>Review suspicious SMS, chat messages, and social messages.</p></div><article class="panel scanner"><label for="messageInput">Message content</label><textarea id="messageInput" placeholder="Paste the message here..."></textarea><button id="messageScan" class="primary">Analyze message →</button><div id="messageResult"></div></article></section>
+    <section id="history" class="page hidden"><div class="scanner-intro"><p class="eyebrow">AUDIT LOG</p><h2>Scan history</h2><p>Your latest 200 scan records.</p></div><article class="panel table-panel"><div id="historyTable"></div></article></section>
+    <section id="safety" class="page hidden">
+      <div class="scanner-intro"><p class="eyebrow">LEARN · PAUSE · PROTECT</p><h2>Your online safety center</h2><p>Simple steps to help you stay safer on social media, games, and chat apps.</p></div>
+      <div class="safety-grid">
+        <article class="safety-card"><span>🔐</span><h3>Keep secrets private</h3><p>Never share passwords, OTPs, home address, school details, or live location in chats.</p></article>
+        <article class="safety-card"><span>🎁</span><h3>Question free prizes</h3><p>Unexpected prizes, free game currency, and urgent payment requests can be tricks.</p></article>
+        <article class="safety-card"><span>👤</span><h3>Check who is asking</h3><p>A familiar profile can be copied. Verify requests through another trusted way.</p></article>
+        <article class="safety-card"><span>🧠</span><h3>Pause before tapping</h3><p>Do not rush. Check the web address and ask a trusted adult if something feels wrong.</p></article>
+        <article class="safety-card"><span>🧡</span><h3>If someone scares you</h3><p>Do not meet them or send more information. Save evidence, block/report, and tell a trusted adult.</p></article>
+        <article class="safety-card"><span>🚩</span><h3>Report safely</h3><p>Use the platform's report tools. If there is immediate danger, contact a trusted adult or local emergency service.</p></article>
+      </div>
+      <div class="panel privacy-note"><h3>Privacy reminder</h3><p>Do not paste real names, phone numbers, addresses, school names, passwords, OTPs, private photos, or identifying details into this demo scanner. Email and message content is analyzed for the result but is not saved in scan history.</p></div>
+    </section>
+    <section id="quiz" class="page hidden">
+      <div class="scanner-intro"><p class="eyebrow">LEARN BY PRACTICE</p><h2>Cyber safety mini quiz</h2><p>Choose the safest action. This quiz is for awareness, not an exam.</p></div>
+      <article class="panel quiz-panel">
+        <p class="eyebrow" id="quizCount">QUESTION 1 OF 5</p><h3 id="quizQuestion"></h3>
+        <div id="quizOptions" class="quiz-options"></div>
+        <p id="quizFeedback" aria-live="polite"></p>
+        <button id="quizNext" class="primary" disabled>Next question →</button>
+      </article>
+    </section>
+    <section id="reports" class="page hidden"><div class="scanner-intro"><p class="eyebrow">EXPORT CENTER</p><h2>Security reports</h2><p>Export your scan history for review and project documentation.</p></div><article class="panel report-card"><h3>Scan history report</h3><p>Download a CSV containing scan type, submitted input, risk score, verdict, and timestamp.</p><a class="primary link-button" href="/api/export.csv">Download CSV report ↓</a><p class="tiny">You must be signed in to download your report.</p></article></section>
+    <footer>CYBER SHIELD AI <span>·</span> Educational security screening tool. Results are heuristic estimates, not a safety guarantee.</footer>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="/app.js"></script>
+</body></html>
