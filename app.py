@@ -1,4 +1,4 @@
-import os, re, sqlite3, ipaddress
+﻿import os, re, sqlite3, ipaddress
 from datetime import datetime, timezone
 from functools import wraps
 from urllib.parse import urlparse
@@ -12,7 +12,16 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(ROOT, "cyber_shield.db")
 app = Flask(__name__, static_folder="frontend", static_url_path="")
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-before-deployment")
-CORS(app, supports_credentials=True)
+app.config.update(
+    SESSION_COOKIE_SAMESITE="None",
+    SESSION_COOKIE_SECURE=True
+)
+
+CORS(
+    app,
+    resources={r"/api/*": {"origins": "https://madhesh78.github.io"}},
+    supports_credentials=True
+)
 
 SUSPICIOUS_TERMS = {
     "verify account": 18, "update payment": 16, "password expired": 18,
@@ -274,3 +283,4 @@ def admin_summary():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+

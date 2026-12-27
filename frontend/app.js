@@ -1,8 +1,9 @@
-const $ = (id) => document.getElementById(id);
+﻿const $ = (id) => document.getElementById(id);
+const API_BASE = "https://cyber-shield-ai-pro.onrender.com";
 let authMode = "login", chart;
 function toast(message){const t=$("toast");t.textContent=message;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
 async function api(path, options={}) {
-  const response = await fetch(path,{credentials:"same-origin",headers:{"Content-Type":"application/json",...(options.headers||{})},...options});
+  const response = await fetch(`${API_BASE}${path}`,{credentials:"include",headers:{"Content-Type":"application/json",...(options.headers||{})},...options});
   const data = await response.json().catch(()=>({}));
   if(!response.ok) throw new Error(data.error || "Request failed");
   return data;
@@ -21,7 +22,7 @@ function tableRows(rows){if(!rows.length)return "<p class='tiny'>No scans yet. R
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function loadDashboard(){try{const d=await api("/api/dashboard");$("totalScans").textContent=d.total;$("lowScans").textContent=d.low_risk;$("suspScans").textContent=d.suspicious;$("highScans").textContent=d.high_risk;$("recentTable").innerHTML=tableRows(d.recent);if(chart)chart.destroy();if(window.Chart){chart=new Chart($("scanChart"),{type:"doughnut",data:{labels:["Low risk","Suspicious","High risk"],datasets:[{data:[d.low_risk,d.suspicious,d.high_risk],backgroundColor:["#35c99a","#efbd55","#f36b83"],borderWidth:0}]},options:{responsive:true,plugins:{legend:{labels:{color:"#a9bfd2",font:{size:11}}}}}})}}catch(e){toast(e.message)}}
 async function loadHistory(){try{const d=await api("/api/history");$("historyTable").innerHTML=tableRows(d.scans)}catch(e){toast(e.message)}}
-async function runScan(type,inputId,resultId){const value=$(inputId).value.trim();if(!value){toast("Please enter content to scan.");return}const btn=type==="url"?$("urlScan"):type==="email"?$("emailScan"):$("messageScan");const old=btn.textContent;btn.disabled=true;btn.textContent="Analyzing…";try{const r=await api("/api/scan",{method:"POST",body:JSON.stringify({type,input:value})});$(resultId).innerHTML=`<div class="result-card"><div class="result-top"><div><p class="eyebrow">ANALYSIS RESULT</p><h3>${escapeHtml(r.verdict)}</h3></div><div class="score">${r.risk_score}<span class="tiny"> / 100</span></div></div><p class="tiny">Risk score · Higher scores indicate more risk indicators</p><ul>${r.details.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>${r.safety_advice?.length?`<div class="advice"><b>Safer next steps</b><ul>${r.safety_advice.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul></div>`:""}<p class="disclaimer">${escapeHtml(r.disclaimer)}</p></div>`;toast("Scan saved to your history.");loadDashboard()}catch(e){toast(e.message)}finally{btn.disabled=false;btn.textContent=old}}
+async function runScan(type,inputId,resultId){const value=$(inputId).value.trim();if(!value){toast("Please enter content to scan.");return}const btn=type==="url"?$("urlScan"):type==="email"?$("emailScan"):$("messageScan");const old=btn.textContent;btn.disabled=true;btn.textContent="Analyzingâ€¦";try{const r=await api("/api/scan",{method:"POST",body:JSON.stringify({type,input:value})});$(resultId).innerHTML=`<div class="result-card"><div class="result-top"><div><p class="eyebrow">ANALYSIS RESULT</p><h3>${escapeHtml(r.verdict)}</h3></div><div class="score">${r.risk_score}<span class="tiny"> / 100</span></div></div><p class="tiny">Risk score Â· Higher scores indicate more risk indicators</p><ul>${r.details.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>${r.safety_advice?.length?`<div class="advice"><b>Safer next steps</b><ul>${r.safety_advice.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul></div>`:""}<p class="disclaimer">${escapeHtml(r.disclaimer)}</p></div>`;toast("Scan saved to your history.");loadDashboard()}catch(e){toast(e.message)}finally{btn.disabled=false;btn.textContent=old}}
 $("urlScan").onclick=()=>runScan("url","urlInput","urlResult");
 $("emailScan").onclick=()=>runScan("email","emailInput","emailResult");
 $("messageScan").onclick=()=>runScan("message","messageInput","messageResult");
@@ -43,7 +44,7 @@ function renderQuiz(){
  $("quizQuestion").textContent=item.q;
  $("quizFeedback").textContent="";
  $("quizNext").disabled=true;
- $("quizNext").textContent=quizIndex===quizItems.length-1?"See my result →":"Next question →";
+ $("quizNext").textContent=quizIndex===quizItems.length-1?"See my result â†’":"Next question â†’";
  $("quizOptions").innerHTML=item.a.map((choice,i)=>`<button class="quiz-option" data-answer="${i}">${escapeHtml(choice)}</button>`).join("");
  document.querySelectorAll(".quiz-option").forEach(btn=>btn.onclick=()=>{
    if(quizAnswered)return;quizAnswered=true;
@@ -63,3 +64,4 @@ $("quizNext").onclick=()=>{
    $("quizNext").onclick=()=>{quizIndex=0;quizScore=0;renderQuiz()};
  }else{quizIndex++;renderQuiz()}
 };
+
